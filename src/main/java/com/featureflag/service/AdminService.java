@@ -1,0 +1,117 @@
+package com.featureflag.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import com.featureflag.model.APILogs;
+import com.featureflag.repository.APILogRepository;
+import com.featureflag.exception.ActionNotAllowedException;
+import com.featureflag.exception.EnvironmentNotFoundException;
+import com.featureflag.exception.UserNotFoundException;
+import com.featureflag.model.Environment;
+import com.featureflag.model.User;
+import com.featureflag.repository.EnvironmentRepository;
+import com.featureflag.repository.UserRepository;
+import com.featureflag.security.AuthContext;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+
+@Service
+@RequiredArgsConstructor
+public class AdminService {
+
+    private final AuthContext authContext;
+    private final UserRepository userRepository;
+    private final EnvironmentRepository environmentRepository;
+    private final APILogRepository apiLogRepository;
+
+    @Value("${app.logs.default-days-range}")
+    private int defaultDaysRange;
+
+
+    private void checkAdminAccess(){
+        String role = authContext.getCurrentUserRole();
+        if(!role.equals("SYSTEM_ADMIN")){
+            throw new ActionNotAllowedException("You don't have access to this feature");
+        }
+    }
+
+
+    public void blockUser(String userId){
+        checkAdminAccess();
+
+        Optional<User> userOptional = userRepository.findById(userId);
+        if(userOptional.isEmpty()){
+            throw new UserNotFoundException("User does not exist");
+        }
+
+        User user = userOptional.get();
+        user.setIsActive(false);
+
+        userRepository.save(user);
+    }
+
+
+    public void unblockUser(String userId){
+        checkAdminAccess();
+
+        Optional<User> userOptional = userRepository.findById(userId);
+        if(userOptional.isEmpty()){
+            throw new UserNotFoundException("User does not exist");
+        }
+
+        User user = userOptional.get();
+        user.setIsActive(true);
+
+        userRepository.save(user);
+    }
+
+
+    public void revokeEnvironmentAPIKey(String environmentId){
+        checkAdminAccess();
+
+        Optional<Environment> environmentOptional = environmentRepository.findById(environmentId);
+        if(environmentOptional.isEmpty()){
+            throw new EnvironmentNotFoundException("Environment does not exist");
+        }
+
+        Environment environment = environmentOptional.get();
+        environment.setIsRevoked(true);
+
+        environmentRepository.save(environment);
+    }
+
+
+    public void restoreEnvironmentAPIKey(String environmentId){
+        checkAdminAccess();
+
+        Optional<Environment> environmentOptional = environmentRepository.findById(environmentId);
+        if(environmentOptional.isEmpty()){
+            throw new EnvironmentNotFoundException("Environment does not exist");
+        }
+
+        Environment environment = environmentOptional.get();
+        environment.setIsRevoked(false);
+
+        environmentRepository.save(environment);
+    }
+
+
+    public List<APILogs> fetchAPILogs(String environmentId, String flagId, String ipAddress, Integer statusCode, LocalDateTime start, LocalDateTime end) {
+        checkAdminAccess();
+
+        if(start == null) start = LocalDateTime.now().minusDays(defaultDaysRange);
+        if(end == null) end = LocalDateTime.now();
+
+        return apiLogRepository.findDynamicLogs(environmentId, flagId, ipAddress, statusCode, start, end);
+    }
+
+
+    public int deleteAPILogs(String environmentId, String flagId, String ipAddress, Integer statusCode, LocalDateTime start, LocalDateTime end) {
+        checkAdminAccess();
+
+        return apiLogRepository.deleteLogsDynamic(environmentId, flagId, ipAddress, statusCode, start, end);
+    }
+}

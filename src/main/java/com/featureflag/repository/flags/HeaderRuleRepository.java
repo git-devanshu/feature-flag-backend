@@ -1,0 +1,9 @@
+package com.featureflag.repository.flags;
+
+import com.featureflag.model.flags.HeaderRule;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
+
+public interface HeaderRuleRepository extends JpaRepository<HeaderRule, String> {
+    Optional<HeaderRule> findByFlagId(String flagId);
+}
