@@ -1,5 +1,6 @@
 package com.featureflag.repository;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.EntityManager;
@@ -58,7 +59,7 @@ public class APILogCustomRepositoryImpl implements APILogCustomRepository{
         return results;
     }
 
-
+    @Modifying
     @Override
     public int deleteLogsDynamic(String environmentId, String flagId, String ipAddress, Integer statusCode, LocalDateTime start, LocalDateTime end) {
         if (start == null || end == null) {

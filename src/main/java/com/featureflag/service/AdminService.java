@@ -3,6 +3,7 @@ package com.featureflag.service;
 import com.featureflag.dto.environmentdto.EnvironmentResponse;
 import com.featureflag.dto.userdto.UserResponse;
 import com.featureflag.model.Role;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -142,6 +143,7 @@ public class AdminService {
     }
 
 
+    @Transactional
     public int deleteAPILogs(String environmentId, String flagId, String ipAddress, Integer statusCode, LocalDateTime start, LocalDateTime end) {
         checkAdminAccess();
 
