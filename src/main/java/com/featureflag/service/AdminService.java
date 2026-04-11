@@ -1,5 +1,8 @@
 package com.featureflag.service;
 
+import com.featureflag.dto.environmentdto.EnvironmentResponse;
+import com.featureflag.dto.userdto.UserResponse;
+import com.featureflag.model.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -33,11 +36,41 @@ public class AdminService {
 
     private void checkAdminAccess(){
         String role = authContext.getCurrentUserRole();
-        if(!role.equals("SYSTEM_ADMIN")){
+        if(!role.equals(Role.SYSTEM_ADMIN.name())){
             throw new ActionNotAllowedException("You don't have access to this feature");
         }
     }
 
+
+    public List<UserResponse> getAllUsers(){
+        checkAdminAccess();
+        List<User> users = userRepository.findByRole(Role.DEVELOPER_ADMIN);
+
+        return users.stream().map(
+                u -> new UserResponse(
+                        u.getId(),
+                        u.getEmail(),
+                        u.getName(),
+                        u.getCreatedAt().toString(),
+                        u.getIsActive()
+                )).toList();
+    }
+
+
+    public List<EnvironmentResponse> getAllEnvironments(){
+        checkAdminAccess();
+        List<Environment> environments = environmentRepository.findAll();
+
+        return environments.stream().map(
+                e -> new EnvironmentResponse(
+                        e.getId(),
+                        e.getProjectId(),
+                        e.getName().toString(),
+                        e.getApiKey(),
+                        e.getIsRevoked(),
+                        e.getCreatedAt().toLocalDate().toString()
+                )).toList();
+    }
 
     public void blockUser(String userId){
         checkAdminAccess();

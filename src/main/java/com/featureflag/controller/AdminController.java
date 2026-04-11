@@ -1,5 +1,7 @@
 package com.featureflag.controller;
 
+import com.featureflag.dto.environmentdto.EnvironmentResponse;
+import com.featureflag.dto.userdto.UserResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +18,18 @@ import java.util.List;
 @RequestMapping("/admin")
 public class AdminController {
     private final AdminService adminService;
+
+    @GetMapping("/user-list")
+    public ResponseEntity<List<UserResponse>> fetchUserList(){
+        List<UserResponse> responseList = adminService.getAllUsers();
+        return ResponseEntity.status(200).body(responseList);
+    }
+
+    @GetMapping("/environment-list")
+    public ResponseEntity<List<EnvironmentResponse>> fetchEnvironmentList(){
+        List<EnvironmentResponse> responseList = adminService.getAllEnvironments();
+        return ResponseEntity.status(200).body(responseList);
+    }
 
     @GetMapping("/block-user/{userId}")
     public ResponseEntity<CommonResponse> blockUser(@PathVariable String userId){
@@ -54,7 +68,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/logs")
-    public CommonResponse deleteLogs(
+    public ResponseEntity<CommonResponse> deleteLogs(
             @RequestParam(required = false) String environmentId,
             @RequestParam(required = false) String flagId,
             @RequestParam(required = false) String ipAddress,
@@ -64,6 +78,6 @@ public class AdminController {
     ){
         int deletedLogsCount = adminService.deleteAPILogs(environmentId, flagId, ipAddress, statusCode, start, end);
 
-        return new CommonResponse(deletedLogsCount + " logs deleted successfully", LocalDateTime.now());
+        return ResponseEntity.status(200).body(new CommonResponse(deletedLogsCount + " logs deleted successfully", LocalDateTime.now()));
     }
 }

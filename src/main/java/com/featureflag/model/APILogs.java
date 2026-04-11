@@ -1,10 +1,8 @@
 package com.featureflag.model;
 
-import org.hibernate.annotations.JdbcTypeCode;
-import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.annotation.JsonRawValue;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 
 
@@ -28,9 +26,9 @@ public class APILogs {
     @Column(name = "endpoint", nullable = false, length = 100)
     private String endpoint;
 
-    @JdbcTypeCode(SqlTypes.JSON)
+    @JsonRawValue
     @Column(name = "user_context", columnDefinition = "json")
-    private JsonNode userContext;
+    private String userContext;
 
     @Column(name = "ip_address", length = 45)
     private String ipAddress;
