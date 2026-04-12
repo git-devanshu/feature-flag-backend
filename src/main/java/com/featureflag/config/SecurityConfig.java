@@ -49,14 +49,22 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-        config.setAllowCredentials(true);
-        config.addAllowedOrigin(allowedOrigins);
-        config.addAllowedHeader("*");
-        config.addAllowedMethod("*");
-
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
+
+        CorsConfiguration openConfig = new CorsConfiguration();
+        openConfig.setAllowCredentials(false);
+        openConfig.addAllowedOriginPattern("*");
+        openConfig.addAllowedHeader("*");
+        openConfig.addAllowedMethod("*");
+        source.registerCorsConfiguration("/api/v1/evaluate", openConfig);
+
+        CorsConfiguration restrictedConfig = new CorsConfiguration();
+        restrictedConfig.setAllowCredentials(true);
+        restrictedConfig.addAllowedOrigin(allowedOrigins);
+        restrictedConfig.addAllowedHeader("*");
+        restrictedConfig.addAllowedMethod("*");
+        source.registerCorsConfiguration("/**", restrictedConfig);
+
         return source;
     }
 }
